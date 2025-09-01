@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Calculator</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(-45deg, #6a11cb, #2575fc, #ff6a00, #ffc107);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 30px;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h2 {
+      text-shadow: 2px 2px #000;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 400px;
+      width: 100%;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: scale(1.02);
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+
+    input {
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      background: #00e676;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #00c853;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      font-size: 18px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #result.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <h2>Grade Calculator</h2>
+  <div class="container">
+    <label>Number of Absences:</label>
+    <input type="number" id="absences" min="0" max="10">
+
+    <label>Prelim Exam Grade:</label>
+    <input type="number" id="prelim" min="0" max="100">
+
+    <label>Quizzes Grade:</label>
+    <input type="number" id="quizzes" min="0" max="100">
+
+    <label>Requirements Grade:</label>
+    <input type="number" id="requirements" min="0" max="100">
+
+    <label>Recitation Grade:</label>
+    <input type="number" id="recitation" min="0" max="100">
+
+    <label>Midterm Grade:</label>
+    <input type="number" id="midterm" min="0" max="100">
+
+    <label>Final Exam Grade:</label>
+    <input type="number" id="final" min="0" max="100">
+
+    <button onclick="calculate()">Calculate Grade</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function calculate() {
+      const absences = parseInt(document.getElementById("absences").value) || 0;
+      const prelim = parseFloat(document.getElementById("prelim").value);
+      const quizzes = parseFloat(document.getElementById("quizzes").value);
+      const requirements = parseFloat(document.getElementById("requirements").value);
+      const recitation = parseFloat(document.getElementById("recitation").value);
+      const midterm = parseFloat(document.getElementById("midterm").value);
+      const finalExam = parseFloat(document.getElementById("final").value);
+
+      let resultBox = document.getElementById("result");
+
+      if (absences >= 4) {
+        resultBox.innerHTML = "❌ FAILED due to excessive absences.";
+        resultBox.classList.add("show");
+        return;
+      }
+
+      const attendance = Math.max(100 - (10 * absences), 0);
+      const classStanding = (0.4 * quizzes) + (0.3 * requirements) + (0.3 * recitation);
+      const prelimGrade = (0.6 * prelim) + (0.1 * attendance) + (0.3 * classStanding);
+
+      let message = `<strong>📘 Prelim Grade:</strong> ${prelimGrade.toFixed(2)}<br>`;
+
+      if (prelimGrade < 75) {
+        message += "❌ FAILED due to Prelim Grade.";
+      } else {
+        const overall = (0.2 * prelimGrade) + (0.3 * midterm) + (0.5 * finalExam);
+        message += `<strong>🎓 Overall Grade:</strong> ${overall.toFixed(2)}<br>`;
+        if (overall >= 90) {
+          message += "🏅 Congratulations! You're on the Dean's List!";
+        } else if (overall >= 75) {
+          message += "✅ You passed!";
+        } else {
+          message += "❌ FAILED overall.";
+        }
+      }
+
+      resultBox.innerHTML = message;
+      resultBox.classList.add("show");
+    }
+  </script>
+</body>
+</html>
